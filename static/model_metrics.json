@@ -1,0 +1,115 @@
+{
+    "model_comparison": {
+        "models": [
+            "Random Forest",
+            "XGBoost",
+            "Gradient Boosting",
+            "AdaBoost",
+            "Neural Network",
+            "SVM"
+        ],
+        "accuracies": [
+            0.89,
+            0.785,
+            0.77,
+            0.655,
+            0.7775,
+            0.7725
+        ]
+    },
+    "confusion_matrix": {
+        "z": [
+            [
+                73,
+                2,
+                12,
+                2
+            ],
+            [
+                12,
+                80,
+                10,
+                5
+            ],
+            [
+                15,
+                8,
+                58,
+                14
+            ],
+            [
+                0,
+                0,
+                4,
+                105
+            ]
+        ],
+        "x": [
+            "FCFS",
+            "PRIORITY",
+            "RR",
+            "SJF"
+        ],
+        "y": [
+            "FCFS",
+            "PRIORITY",
+            "RR",
+            "SJF"
+        ],
+        "model": "Random Forest"
+    },
+    "feature_importance": {
+        "features": [
+            "Burst Time",
+            "Priority",
+            "Arrival Time",
+            "I/O Wait Time"
+        ],
+        "importance": [
+            0.3475355221615289,
+            0.24875887396447768,
+            0.215402031071781,
+            0.18830357280221252
+        ],
+        "model": "Random Forest"
+    },
+    "classification_report": {
+        "FCFS": {
+            "precision": 0.73,
+            "recall": 0.8202247191011236,
+            "f1-score": 0.7724867724867724,
+            "support": 89.0
+        },
+        "PRIORITY": {
+            "precision": 0.8888888888888888,
+            "recall": 0.7476635514018691,
+            "f1-score": 0.8121827411167512,
+            "support": 107.0
+        },
+        "RR": {
+            "precision": 0.6904761904761905,
+            "recall": 0.6105263157894737,
+            "f1-score": 0.6480446927374303,
+            "support": 95.0
+        },
+        "SJF": {
+            "precision": 0.8333333333333334,
+            "recall": 0.963302752293578,
+            "f1-score": 0.8936170212765958,
+            "support": 109.0
+        },
+        "accuracy": 0.79,
+        "macro avg": {
+            "precision": 0.7856746031746032,
+            "recall": 0.7854293346465111,
+            "f1-score": 0.7815828069043874,
+            "support": 400.0
+        },
+        "weighted avg": {
+            "precision": 0.7912742063492064,
+            "recall": 0.79,
+            "f1-score": 0.7865584429500498,
+            "support": 400.0
+        }
+    }
+}

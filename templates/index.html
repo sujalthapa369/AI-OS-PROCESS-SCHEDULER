@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI OS Scheduler | Intelligent Process Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #4f46e5;
+            --accent-color: #10b981;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        main {
+            flex: 1;
+            padding: 3rem 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: color 0.3s;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin: 0;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            min-height: 400px;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--text-muted);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-color);
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--primary-color);
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>AI OS Scheduler</h1>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">v4.0 Real-Time Edition</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('predict')">Prediction & Analysis</button>
+            <button class="tab-btn" onclick="switchTab('simulate')">Simulation</button>
+            <button class="tab-btn" onclick="switchTab('batch')">Batch Processing</button>
+            <button class="tab-btn" onclick="switchTab('realtime')">Real-Time System</button>
+        </div>
+
+        <!-- Prediction Tab -->
+        <div id="predict" class="tab-content active">
+            <div class="hero-grid">
+                <div class="card">
+                    <h2>Single Process Prediction</h2>
+                    <form action="/predict" method="POST">
+                        <div class="form-group">
+                            <label for="arrival_time">Arrival Time (ms)</label>
+                            <input type="number" step="any" id="arrival_time" name="arrival_time" required
+                                placeholder="e.g., 5.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="burst_time">Burst Time (ms)</label>
+                            <input type="number" step="any" id="burst_time" name="burst_time" required
+                                placeholder="e.g., 25.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="priority">Priority (1-10)</label>
+                            <input type="number" id="priority" name="priority" required placeholder="e.g., 10">
+                        </div>
+                        <div class="form-group">
+                            <label for="io_wait_time">I/O Wait Time (ms)</label>
+                            <input type="number" step="any" id="io_wait_time" name="io_wait_time" required
+                                placeholder="e.g., 2.5">
+                        </div>
+                        <button type="submit">Predict Best Scheduler</button>
+                    </form>
+                    {% if prediction %}
+                    <div class="result-box">
+                        <h3 style="color: var(--accent-color); margin: 0 0 0.5rem 0;">Optimal Algorithm</h3>
+                        <p class="result-value">{{ prediction }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h2>Model Analytics</h2>
+                    <div id="model-comparison-chart" class="chart-container"></div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <h2>Confusion Matrix</h2>
+                    <div id="confusion-matrix-chart" class="chart-container"></div>
+                </div>
+                <div class="card">
+                    <h2>Feature Importance</h2>
+                    <div id="feature-importance-chart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Tab -->
+        <div id="simulate" class="tab-content">
+            <div class="card">
+                <h2>Scheduling Simulation</h2>
+                <p style="color: var(--text-muted);">Enter processes to visualize execution timeline across algorithms.
+                </p>
+                <div id="simulation-inputs">
+                    <!-- Dynamic inputs will be added here -->
+                </div>
+                <button onclick="addProcessInput()" style="margin-bottom: 1rem; background: #334155;">+ Add
+                    Process</button>
+                <button onclick="runSimulation()">Run Simulation</button>
+            </div>
+            <div class="card">
+                <h2>Gantt Charts</h2>
+                <div id="gantt-charts" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- Batch Tab -->
+        <div id="batch" class="tab-content">
+            <div class="card">
+                <h2>Batch Prediction</h2>
+                <div class="drop-zone" onclick="document.getElementById('file').click()">
+                    <input type="file" name="file" id="file" accept=".csv" style="display: none;"
+                        onchange="uploadBatch()">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">📂</div>
+                    <strong>Click to Upload CSV</strong> or drag and drop<br>
+                    <span style="font-size: 0.8rem;">Columns: arrival_time, burst_time, priority, io_wait_time</span>
+                </div>
+                <div id="batch-results" style="display: none;">
+                    <div class="table-container">
+                        <table id="batch-table">
+                            <thead>
+                                <tr>
+                                    <th>Arrival</th>
+                                    <th>Burst</th>
+                                    <th>Priority</th>
+                                    <th>I/O Wait</th>
+                                    <th>Predicted Scheduler</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Tab -->
+        <div id="realtime" class="tab-content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>System Processes</h2>
+                    <button onclick="fetchRealTime()" style="width: auto; padding: 0.5rem 1rem;">🔄 Refresh</button>
+                </div>
+                <p style="color: var(--text-muted);">Live processes fetched from your system.</p>
+
+                <div class="table-container">
+                    <table id="realtime-table">
+                        <thead>
+                            <tr>
+                                <th>Process ID</th>
+                                <th>Arrival (Norm)</th>
+                                <th>Burst (Est)</th>
+                                <th>Priority</th>
+                                <th>I/O Wait (Est)</th>
+                                <th>Recommended Algo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" style="text-align:center;">Click Refresh to fetch data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button onclick="analyzeRealTime()" style="margin-top: 2rem;">Analyze Real-Time Load</button>
+            </div>
+
+            <div class="card" id="realtime-analysis" style="display: none;">
+                <h2>Real-Time Load Simulation</h2>
+                <div id="realtime-gantt-charts" class="chart-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2025 AI OS Scheduler Project. Powered by Advanced Machine Learning.
+    </footer>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // Load Metrics
+        fetch('/metrics')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('model-comparison-chart', [{
+                    x: data.model_comparison.models,
+                    y: data.model_comparison.accuracies,
+                    type: 'bar',
+                    marker: { color: '#6366f1' }
+                }], {
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: { color: '#94a3b8' },
+                    title: 'Model Accuracy Comparison'
+                });
+
+                Plotly.newPlot('confusion-matrix-chart', [{
+                    z: data.confusion_matrix.z,
+                    x: data.confusion_matrix.x,
+                    y: data.confusion_matrix.y,
+                    type: 'heatmap',
+                    colorscale: 'Blues'
+                }], {
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: { color: '#94a3b8' }
+                });
+
+                Plotly.newPlot('feature-importance-chart', [{
+                    x: data.feature_importance.features,
+                    y: data.feature_importance.importance,
+                    type: 'bar',
+                    marker: { color: '#10b981' }
+                }], {
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: { color: '#94a3b8' }
+                });
+            })
+            .catch(err => console.error("Error loading metrics:", err));
+
+        // Simulation Logic
+        let processCount = 0;
+        function addProcessInput() {
+            processCount++;
+            const div = document.createElement('div');
+            div.className = 'form-group';
+            div.style.display = 'grid';
+            div.style.gridTemplateColumns = 'repeat(4, 1fr)';
+            div.style.gap = '1rem';
+            div.innerHTML = `
+            <input type="number" placeholder="Arrival" class="sim-arrival" value="${Math.floor(Math.random() * 10)}">
+            <input type="number" placeholder="Burst" class="sim-burst" value="${Math.floor(Math.random() * 20) + 1}">
+            <input type="number" placeholder="Priority" class="sim-priority" value="${Math.floor(Math.random() * 10) + 1}">
+            <input type="text" value="P${processCount}" disabled style="text-align:center; background:transparent; border:none;">
+        `;
+            document.getElementById('simulation-inputs').appendChild(div);
+        }
+
+        addProcessInput();
+        addProcessInput();
+        addProcessInput();
+
+        function runSimulation() {
+            const processes = [];
+            const inputs = document.getElementById('simulation-inputs').children;
+            for (let i = 0; i < inputs.length; i++) {
+                processes.push({
+                    id: `P${i + 1}`,
+                    arrival_time: parseFloat(inputs[i].querySelector('.sim-arrival').value),
+                    burst_time: parseFloat(inputs[i].querySelector('.sim-burst').value),
+                    priority: parseInt(inputs[i].querySelector('.sim-priority').value)
+                });
+            }
+            fetchSimulation(processes, 'gantt-charts');
+        }
+
+        function fetchSimulation(processes, elementId) {
+            console.log("Running simulation for:", processes);
+            fetch('/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ processes: processes })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        alert("Simulation Error: " + data.error);
+                        return;
+                    }
+
+                    const traces = [];
+                    const algorithms = ['FCFS', 'SJF', 'Priority', 'RR'];
+
+                    algorithms.forEach((algo, index) => {
+                        if (data[algo]) {
+                            data[algo].forEach(task => {
+                                traces.push({
+                                    x: [task.Start, task.Finish],
+                                    y: [algo, algo],
+                                    type: 'scatter',
+                                    mode: 'lines',
+                                    line: { width: 20, color: getColor(task.Task) },
+                                    name: task.Task,
+                                    showlegend: index === 0,
+                                    hoverinfo: 'text',
+                                    text: `${task.Task}: ${task.Start} - ${task.Finish}`
+                                });
+                            });
+                        }
+                    });
+
+                    Plotly.newPlot(elementId, traces, {
+                        title: 'Execution Timeline',
+                        xaxis: { title: 'Time' },
+                        yaxis: { title: 'Algorithm' },
+                        paper_bgcolor: 'rgba(0,0,0,0)',
+                        plot_bgcolor: 'rgba(0,0,0,0)',
+                        font: { color: '#94a3b8' }
+                    });
+                })
+                .catch(err => {
+                    console.error("Simulation fetch error:", err);
+                    alert("Failed to run simulation. Check console for details.");
+                });
+        }
+
+        function getColor(taskId) {
+            const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+            let hash = 0;
+            for (let i = 0; i < taskId.length; i++) {
+                hash = taskId.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        // Batch Upload
+        function uploadBatch() {
+            const fileInput = document.getElementById('file');
+            if (!fileInput.files.length) return;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            fetch('/batch_predict', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+
+                    const tbody = document.querySelector('#batch-table tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                    <td>${row.arrival_time}</td>
+                    <td>${row.burst_time}</td>
+                    <td>${row.priority}</td>
+                    <td>${row.io_wait_time}</td>
+                    <td style="font-weight:bold; color: var(--accent-color);">${row.Predicted_Scheduler}</td>
+                `;
+                        tbody.appendChild(tr);
+                    });
+                    document.getElementById('batch-results').style.display = 'block';
+                })
+                .catch(err => alert("Batch upload failed: " + err));
+        }
+
+        // Real-Time Logic
+        let currentRealTimeData = [];
+
+        function fetchRealTime() {
+            fetch('/realtime_processes')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        alert("Error fetching processes: " + data.error);
+                        return;
+                    }
+                    currentRealTimeData = data;
+                    const tbody = document.querySelector('#realtime-table tbody');
+                    tbody.innerHTML = '';
+
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No processes found.</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                    <td>${row.id}</td>
+                    <td>${row.arrival_time}</td>
+                    <td>${row.burst_time}</td>
+                    <td>${row.priority}</td>
+                    <td>${row.io_wait_time}</td>
+                    <td style="font-weight:bold; color: var(--primary-color);">${row.predicted_scheduler}</td>
+                `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => alert("Failed to fetch real-time data: " + err));
+        }
+
+        function analyzeRealTime() {
+            if (currentRealTimeData.length === 0) {
+                alert("Please fetch processes first.");
+                return;
+            }
+            document.getElementById('realtime-analysis').style.display = 'block';
+            setTimeout(() => {
+                fetchSimulation(currentRealTimeData, 'realtime-gantt-charts');
+            }, 100);
+        }
+    </script>
+
+</body>
+
+</html>
